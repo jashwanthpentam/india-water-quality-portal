@@ -1,0 +1,41 @@
+{
+  "champion": "Hist Gradient Boosting",
+  "feature_cols": [
+    "State_enc",
+    "District_enc",
+    "River_enc",
+    "Basin_enc",
+    "Latitude",
+    "Longitude",
+    "Month",
+    "Potential of Hydrogen (pH)",
+    "Total Dissolved Solids (mg/L)",
+    "Chloride (mg/L)",
+    "Calcium (mg/L)",
+    "Magnesium (mg/L)",
+    "Sodium (mg/L)",
+    "Sulphate (mg/L)",
+    "pH_TDS_Interaction",
+    "Mineral_Density_Sum"
+  ],
+  "target": "Dissolved oxygen (mg/L)",
+  "models": {
+    "Linear Regression": {
+      "r2": 0.0135,
+      "mae": 1.3486,
+      "rmse": 4.3143
+    },
+    "Random Forest": {
+      "r2": 0.1273,
+      "mae": 1.0084,
+      "rmse": 4.0578
+    },
+    "Hist Gradient Boosting": {
+      "r2": 0.1548,
+      "mae": 1.0979,
+      "rmse": 3.9932
+    }
+  },
+  "train_rows": 96510,
+  "test_rows": 24128
+}

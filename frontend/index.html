@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Water Quality Portal</title>
+  <meta name="description" content="Check district-level water quality, get ML-powered DO predictions, raise complaints to State Pollution Control Boards." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ── TOP NAV ──────────────────────────────────────────────────────────── -->
+<nav class="topnav">
+  <div class="container topnav__inner">
+    <a href="/" class="topnav__brand">
+      <div class="brand-icon">💧</div>
+      <div class="brand-text">
+        <span class="brand-title">India Water Quality Portal</span>
+        <span class="brand-sub">CWC / CGWB National Monitoring Network</span>
+      </div>
+    </a>
+    <span class="topnav__badge">30 States · 391 Districts</span>
+  </div>
+</nav>
+
+<!-- ── TAB BAR ──────────────────────────────────────────────────────────── -->
+<div class="tab-bar">
+  <div class="container">
+    <div class="tab-bar__inner">
+      <button class="tab-btn is-active" data-tab="quality">
+        <span class="tab-icon">🗺️</span> Water Quality
+      </button>
+      <button class="tab-btn" data-tab="predict">
+        <span class="tab-icon">🤖</span> ML Prediction
+      </button>
+      <button class="tab-btn" data-tab="complaint">
+        <span class="tab-icon">📋</span> Raise Complaint
+      </button>
+      <button class="tab-btn" data-tab="authority">
+        <span class="tab-icon">🏛️</span> Report to Authority
+      </button>
+      <button class="tab-btn" data-tab="export">
+        <span class="tab-icon">📥</span> Export Data
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     TAB 1 — WATER QUALITY
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="panel-quality" class="tab-panel is-active">
+  <div class="page-section">
+    <div class="container">
+
+      <!-- Selector -->
+      <div class="selector-card">
+        <div class="selector-card__title">Select Your Location</div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field__label" for="q-state">State</label>
+            <select class="field__select" id="q-state">
+              <option value="">Loading states…</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="q-district">District</label>
+            <select class="field__select" id="q-district" disabled>
+              <option value="">Select state first…</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div id="q-empty">
+        <div class="empty-state">
+          <div class="empty-state__icon">💧</div>
+          <h3 class="empty-state__title">Check Your District's Water Quality</h3>
+          <p class="empty-state__body">
+            Select a state and district above to view water quality analysis, safety alerts,
+            and recommendations powered by 232,000+ measurements from the CWC / CGWB national
+            monitoring network.
+          </p>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="q-result" style="display:none">
+        <div class="quality-card">
+
+          <!-- Hero Banner -->
+          <div id="hero-banner" class="hero-banner hero-banner--good">
+            <div class="hero-banner__left">
+              <h2 id="hero-title">District</h2>
+              <div id="hero-meta" class="hero-banner__meta"></div>
+            </div>
+            <div class="hero-banner__right">
+              <div class="hero-score-label">Overall Rating</div>
+              <div id="hero-wqi" class="hero-score-value">Good Quality</div>
+              <div id="hero-samples" class="hero-score-sub">0 measurements</div>
+            </div>
+          </div>
+
+          <!-- DO Gauge + Context -->
+          <div class="do-section">
+            <div class="do-gauge-wrap">
+              <div class="do-gauge-title">🫧 Dissolved Oxygen</div>
+              <svg class="gauge-svg" viewBox="0 0 160 108" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%"   stop-color="#C62828"/>
+                    <stop offset="38%"  stop-color="#F9AB00"/>
+                    <stop offset="68%"  stop-color="#34A853"/>
+                    <stop offset="100%" stop-color="#1a73e8"/>
+                  </linearGradient>
+                </defs>
+                <!-- Track -->
+                <path d="M15 90 A65 65 0 0 1 145 90"
+                      fill="none" stroke="#E8EEF5" stroke-width="13" stroke-linecap="round"/>
+                <!-- Fill -->
+                <path id="gauge-arc" d="M15 90 A65 65 0 0 1 145 90"
+                      fill="none" stroke="url(#gaugeGrad)" stroke-width="13"
+                      stroke-linecap="round" stroke-dasharray="204" stroke-dashoffset="204"/>
+                <!-- Dot -->
+                <circle id="gauge-dot" cx="15" cy="90" r="7"
+                        fill="#0D2B55" stroke="#fff" stroke-width="2"/>
+                <!-- Value -->
+                <text id="gauge-val" x="80" y="68" text-anchor="middle"
+                      font-family="Inter,sans-serif" font-size="22" font-weight="800"
+                      fill="#1C2B3A">--</text>
+                <text x="80" y="82" text-anchor="middle"
+                      font-family="Inter,sans-serif" font-size="10" fill="#8EA0B4">mg/L</text>
+                <!-- Scale labels -->
+                <text x="13"  y="104" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#8EA0B4">0</text>
+                <text x="147" y="104" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#8EA0B4">15</text>
+              </svg>
+              <div id="do-status-label" class="do-status-label" style="color:#1E8E3E">🟢 Excellent</div>
+            </div>
+
+            <div class="do-context">
+              <h3 id="do-context-title">Dissolved Oxygen Analysis</h3>
+              <p id="do-context-body" class="do-context__body">Select a district to view analysis.</p>
+              <div id="do-mini-grid" class="do-context__grid"></div>
+            </div>
+          </div>
+
+          <!-- Parameter Bars -->
+          <div class="params-section">
+            <div class="params-section__title">Parameter Analysis</div>
+            <div id="param-rows"></div>
+          </div>
+
+          <!-- Mineral Composition -->
+          <div class="minerals-section">
+            <div class="minerals-section__title">Mineral Composition (District Average)</div>
+            <div id="mineral-grid" class="grid-4"></div>
+          </div>
+
+          <!-- Alerts -->
+          <div class="alerts-section">
+            <div class="alerts-section__title">⚡ Alerts &amp; Findings</div>
+            <div id="alerts-list"></div>
+          </div>
+
+          <!-- Recommendations -->
+          <div class="recs-section">
+            <div class="recs-section__title">💡 Recommendations &amp; Precautions</div>
+            <div id="recs-list"></div>
+          </div>
+
+          <!-- Data note -->
+          <div class="data-note">
+            <span>ℹ️</span>
+            <span>
+              Data sourced from the <strong>Central Water Commission (CWC)</strong> and
+              <strong>Central Ground Water Board (CGWB)</strong> national monitoring network.
+              Values are historical averages and may vary seasonally.
+            </span>
+          </div>
+
+        </div><!-- /.quality-card -->
+      </div><!-- /#q-result -->
+
+    </div><!-- /.container -->
+  </div><!-- /.page-section -->
+</div><!-- /#panel-quality -->
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     TAB 2 — ML PREDICTION
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="panel-predict" class="tab-panel">
+  <div class="page-section">
+    <div class="container">
+
+      <div class="predict-panel">
+        <div class="predict-panel__header">
+          <h3>🤖 Dissolved Oxygen Predictor</h3>
+          <p>Enter water chemistry parameters to get a real-time DO prediction from your trained Random Forest / Gradient Boosting model.</p>
+        </div>
+
+        <div class="predict-panel__body">
+          <form id="predict-form" novalidate>
+
+            <!-- Location -->
+            <div class="section-heading">Location</div>
+            <div class="grid-2" style="margin-bottom:20px">
+              <div class="field">
+                <label class="field__label" for="p-state">State</label>
+                <select class="field__select" id="p-state">
+                  <option value="">Select state…</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-district">District</label>
+                <select class="field__select" id="p-district" disabled>
+                  <option value="">Select state first…</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-river">River</label>
+                <input class="field__input" type="text" id="p-river" placeholder="e.g. GANGA" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-basin">Basin</label>
+                <input class="field__input" type="text" id="p-basin" placeholder="e.g. GANGA" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-lat">Latitude</label>
+                <input class="field__input" type="number" id="p-lat" placeholder="e.g. 22.5" step="0.001" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-lon">Longitude</label>
+                <input class="field__input" type="number" id="p-lon" placeholder="e.g. 78.5" step="0.001" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-month">Month (1–12)</label>
+                <select class="field__select" id="p-month">
+                  <option value="1">January</option><option value="2">February</option>
+                  <option value="3">March</option><option value="4">April</option>
+                  <option value="5">May</option><option value="6" selected>June</option>
+                  <option value="7">July</option><option value="8">August</option>
+                  <option value="9">September</option><option value="10">October</option>
+                  <option value="11">November</option><option value="12">December</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Chemical Parameters -->
+            <div class="section-heading">Chemical Parameters</div>
+            <div class="grid-3" style="margin-bottom:24px">
+              <div class="field">
+                <label class="field__label" for="p-ph">pH</label>
+                <input class="field__input" type="number" id="p-ph" placeholder="e.g. 7.5" step="0.01" min="0" max="14" required />
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-tds">TDS (mg/L)</label>
+                <input class="field__input" type="number" id="p-tds" placeholder="e.g. 350" step="0.1" min="0" required />
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-cl">Chloride (mg/L)</label>
+                <input class="field__input" type="number" id="p-cl" placeholder="e.g. 50" step="0.1" min="0" required />
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-ca">Calcium (mg/L)</label>
+                <input class="field__input" type="number" id="p-ca" placeholder="e.g. 35" step="0.1" min="0" required />
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-mg">Magnesium (mg/L)</label>
+                <input class="field__input" type="number" id="p-mg" placeholder="e.g. 15" step="0.1" min="0" required />
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-na">Sodium (mg/L)</label>
+                <input class="field__input" type="number" id="p-na" placeholder="e.g. 20" step="0.1" min="0" required />
+              </div>
+              <div class="field">
+                <label class="field__label" for="p-so4">Sulphate (mg/L)</label>
+                <input class="field__input" type="number" id="p-so4" placeholder="e.g. 30" step="0.1" min="0" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn--teal btn--lg btn--full" id="predict-btn">
+              <span class="spinner"></span>
+              <span class="btn-text">⚡ Predict Dissolved Oxygen</span>
+            </button>
+          </form>
+
+          <!-- Result -->
+          <div id="predict-result" class="predict-result" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Model info card -->
+      <div class="selector-card">
+        <div class="selector-card__title">About the Model</div>
+        <div class="grid-3">
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:16px">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);margin-bottom:6px">Champion Model</div>
+            <div style="font-size:18px;font-weight:700;color:var(--navy)">Random Forest</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:4px">Auto-selected by validation R²</div>
+          </div>
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:16px">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);margin-bottom:6px">Training Records</div>
+            <div style="font-size:18px;font-weight:700;color:var(--teal)">232,484</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:4px">CWC / CGWB national dataset</div>
+          </div>
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:16px">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);margin-bottom:6px">Features Used</div>
+            <div style="font-size:18px;font-weight:700;color:var(--mint)">14</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:4px">Incl. pH×TDS interaction + mineral density</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     TAB 3 — RAISE COMPLAINT
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="panel-complaint" class="tab-panel">
+  <div class="page-section">
+    <div class="container container--narrow">
+
+      <div class="complaint-card">
+        <div class="complaint-card__header">
+          <h3>📋 File a Water Quality Complaint</h3>
+          <p>Your complaint will be routed to the correct State Pollution Control Board. A unique reference number will be generated for tracking.</p>
+        </div>
+
+        <div class="complaint-card__body">
+
+          <!-- Board info -->
+          <div id="board-info-box" class="board-info-box">
+            <div id="board-name" class="board-info-box__title">Board Name</div>
+            <div class="board-info-box__contacts">
+              <span id="board-phone"></span>
+              <span id="board-email"></span>
+              <span id="board-website"></span>
+            </div>
+          </div>
+
+          <form id="complaint-form" novalidate>
+
+            <!-- Location -->
+            <div class="section-heading">Your Location</div>
+            <div class="grid-2" style="margin-bottom:20px">
+              <div class="field">
+                <label class="field__label" for="c-state">State *</label>
+                <select class="field__select" id="c-state" required>
+                  <option value="">Select state…</option>
+                </select>
+                <span class="field__error">Please select a state</span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-district">District</label>
+                <select class="field__select" id="c-district" disabled>
+                  <option value="">Select state first…</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Personal details -->
+            <div class="section-heading">Your Details</div>
+            <div class="grid-2" style="margin-bottom:20px">
+              <div class="field">
+                <label class="field__label" for="c-name">Full Name *</label>
+                <input class="field__input" type="text" id="c-name"
+                       placeholder="e.g. Ravi Kumar" required />
+                <span class="field__error">Full name must be at least 3 characters</span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-phone">Phone Number *</label>
+                <input class="field__input" type="tel" id="c-phone"
+                       placeholder="e.g. 9876543210" required />
+                <span class="field__error">Must be at least 10 digits</span>
+              </div>
+              <div class="field" style="grid-column:1/-1">
+                <label class="field__label" for="c-email">Email Address *</label>
+                <input class="field__input" type="email" id="c-email"
+                       placeholder="e.g. yourname@gmail.com" required autocomplete="email" />
+                <span class="field__error">Enter a valid email (e.g. name@gmail.com)</span>
+              </div>
+            </div>
+
+            <!-- Issue -->
+            <div class="section-heading">Issue Details</div>
+            <div class="field" style="margin-bottom:14px">
+              <label class="field__label" for="c-issue">Issue Type *</label>
+              <select class="field__select" id="c-issue" required>
+                <option value="">Select issue type…</option>
+                <option>Foul smell / colour change in water</option>
+                <option>Industrial discharge into water body</option>
+                <option>Sewage / drain contamination</option>
+                <option>Chemical / heavy metal pollution</option>
+                <option>Low dissolved oxygen / dead fish</option>
+                <option>Excess hardness or high salinity</option>
+                <option>Illegal dumping near water body</option>
+                <option>Untreated effluent discharge</option>
+                <option>Agricultural runoff / pesticide contamination</option>
+                <option>Other water quality issue</option>
+              </select>
+              <span class="field__error">Please select an issue type</span>
+            </div>
+
+            <div class="field" style="margin-bottom:20px">
+              <label class="field__label" for="c-desc">Complaint Description * <span style="font-weight:400;color:var(--text-3)">(min 20 characters)</span></label>
+              <textarea class="field__textarea" id="c-desc" rows="5"
+                placeholder="Describe the water quality issue in detail — exact location, when it started, visible signs, number of people affected, and any evidence you can provide…"
+                required></textarea>
+              <span class="field__error">Please describe the issue in at least 20 characters</span>
+              <div id="desc-counter" style="font-size:11px;color:var(--text-3);text-align:right;margin-top:4px">0 / 20 min</div>
+            </div>
+
+            <!-- Consent -->
+            <label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:20px;font-size:13px;color:var(--text-2);cursor:pointer">
+              <input type="checkbox" id="c-consent" style="margin-top:3px;accent-color:var(--teal)" required />
+              <span>I confirm that the above information is accurate and I consent to sharing it with the relevant State Pollution Control Board for complaint processing.</span>
+            </label>
+
+            <!-- Error / Success -->
+            <div id="complaint-error" class="complaint-error"></div>
+
+            <button type="submit" class="btn btn--primary btn--lg btn--full" id="complaint-btn">
+              <span class="spinner"></span>
+              <span class="btn-text">Submit Complaint →</span>
+            </button>
+          </form>
+
+          <!-- Success box -->
+          <div id="complaint-success" class="complaint-success">
+            <div class="complaint-success__title">✅ Complaint Registered!</div>
+            <div class="complaint-success__ref" id="success-ref">WQC-XXXXXXXX</div>
+            <p style="font-size:13px;color:var(--text-2);margin-bottom:10px">
+              Complaint directed to: <strong id="success-board">Board Name</strong>
+            </p>
+            <ul class="complaint-success__steps" id="success-steps"></ul>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     TAB 4 — REPORT TO AUTHORITY
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="panel-authority" class="tab-panel">
+  <div class="page-section">
+    <div class="container">
+
+      <div class="selector-card" style="margin-bottom:24px">
+        <div class="selector-card__title">Escalate to Higher Authorities</div>
+        <p style="font-size:13.5px;color:var(--text-2);line-height:1.65">
+          If your State Pollution Control Board does not respond within <strong>30 days</strong>,
+          escalate to the following national bodies. Always quote your complaint reference number
+          (WQC-XXXXXXXX) in all escalation communications.
+        </p>
+      </div>
+
+      <div class="authority-grid">
+
+        <div class="authority-card">
+          <div class="authority-card__icon" style="background:#E8F5E9">🏛️</div>
+          <div class="authority-card__body">
+            <div class="authority-card__title">Central Pollution Control Board (CPCB)</div>
+            <div class="authority-card__sub">National apex body for pollution control under Ministry of Environment, Forest and Climate Change. Supervises all State Pollution Control Boards.</div>
+            <div class="authority-card__chips">
+              <span class="authority-chip">📞 011-43102030</span>
+              <span class="authority-chip">✉️ <a href="mailto:crohq@cpcb.nic.in">crohq@cpcb.nic.in</a></span>
+              <span class="authority-chip"><a href="https://cpcb.nic.in" target="_blank" rel="noopener">🌐 cpcb.nic.in</a></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="authority-card">
+          <div class="authority-card__icon" style="background:#E3F2FD">⚖️</div>
+          <div class="authority-card__body">
+            <div class="authority-card__title">National Green Tribunal (NGT)</div>
+            <div class="authority-card__sub">Environmental justice court for large-scale or industrial pollution cases. No lawyer required for simple petitions. File directly if state board is unresponsive to industrial violations.</div>
+            <div class="authority-card__chips">
+              <span class="authority-chip">✉️ <a href="mailto:secretariat-ngt@gov.in">secretariat-ngt@gov.in</a></span>
+              <span class="authority-chip"><a href="https://greentribunal.gov.in" target="_blank" rel="noopener">🌐 greentribunal.gov.in</a></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="authority-card">
+          <div class="authority-card__icon" style="background:#FFF8E1">💧</div>
+          <div class="authority-card__body">
+            <div class="authority-card__title">National River Conservation Directorate (NRCD)</div>
+            <div class="authority-card__sub">Ministry of Jal Shakti — for river corridor violations, Namami Gange programme areas, and Ganga / Yamuna basin cases specifically.</div>
+            <div class="authority-card__chips">
+              <span class="authority-chip">✉️ <a href="mailto:secy-ws@nic.in">secy-ws@nic.in</a></span>
+              <span class="authority-chip"><a href="https://jalshakti-dowr.gov.in" target="_blank" rel="noopener">🌐 jalshakti-dowr.gov.in</a></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="authority-card">
+          <div class="authority-card__icon" style="background:#FCE4EC">🛡️</div>
+          <div class="authority-card__body">
+            <div class="authority-card__title">CPGRAMS — PM's Centralized Grievance Portal</div>
+            <div class="authority-card__sub">Government-tracked complaints routed to concerned ministry with mandatory 60-day resolution SLA. Creates an official government record trail.</div>
+            <div class="authority-card__chips">
+              <span class="authority-chip"><a href="https://pgportal.gov.in" target="_blank" rel="noopener">🌐 pgportal.gov.in</a></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Escalation steps -->
+      <div class="escalation-card">
+        <h3>⚡ How to Escalate Effectively</h3>
+        <div class="escalation-step">
+          <div class="esc-num">1</div>
+          <div class="esc-text">File your complaint with the <strong>State Pollution Control Board</strong> first (use the Raise Complaint tab). Note your WQC-XXXXXXXX reference number.</div>
+        </div>
+        <div class="escalation-step">
+          <div class="esc-num">2</div>
+          <div class="esc-text">If <strong>no response within 30 days</strong>, forward your original complaint + reference number to <strong>CPCB</strong> at crohq@cpcb.nic.in with "Escalation" in the subject line.</div>
+        </div>
+        <div class="escalation-step">
+          <div class="esc-num">3</div>
+          <div class="esc-text">For <strong>industrial violations or mass pollution</strong> events, file directly with the NGT. No lawyer needed for straightforward petitions against identifiable industrial units.</div>
+        </div>
+        <div class="escalation-step">
+          <div class="esc-num">4</div>
+          <div class="esc-text">Register every complaint on <strong>CPGRAMS</strong> to create an official government record with a mandatory response timeline.</div>
+        </div>
+        <div class="escalation-step">
+          <div class="esc-num">5</div>
+          <div class="esc-text">Attach <strong>photos, videos, or lab test reports</strong> as evidence at every stage. Physical evidence dramatically speeds up regulatory action.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     TAB 5 — EXPORT DATA
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="panel-export" class="tab-panel">
+  <div class="page-section">
+    <div class="container">
+
+      <div class="selector-card" style="margin-bottom:20px">
+        <div class="selector-card__title">Export Water Quality Data</div>
+        <p style="font-size:13.5px;color:var(--text-2);margin-bottom:18px;line-height:1.65">
+          Download the processed district-level water quality dataset in multiple formats.
+          Filter by state, select parameters, and choose your export format before downloading.
+        </p>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field__label" for="ex-state">Filter by State <span style="font-weight:400;color:var(--text-3)">(optional — leave blank for all)</span></label>
+            <select class="field__select" id="ex-state">
+              <option value="">All States (391 districts)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="ex-format">Export Format</label>
+            <select class="field__select" id="ex-format">
+              <option value="csv">CSV — Spreadsheet / Excel compatible</option>
+              <option value="json">JSON — Full data with metadata</option>
+              <option value="tsv">TSV — Tab-separated values</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parameter selector -->
+      <div class="selector-card" style="margin-bottom:20px">
+        <div class="selector-card__title">Select Parameters to Include</div>
+        <div id="param-checkboxes" class="export-param-grid">
+          <!-- injected by JS -->
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button class="btn btn--outline" onclick="exportSelectAll(true)">Select All</button>
+          <button class="btn btn--outline" onclick="exportSelectAll(false)">Deselect All</button>
+        </div>
+      </div>
+
+      <!-- Preview table -->
+      <div class="selector-card" style="margin-bottom:20px;padding:0;overflow:hidden">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <div class="selector-card__title" style="margin:0">Data Preview</div>
+          <span id="export-count" style="font-size:13px;color:var(--text-2)">Loading…</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="export-preview" class="export-table">
+            <thead id="export-thead"></thead>
+            <tbody id="export-tbody"></tbody>
+          </table>
+        </div>
+        <div style="padding:12px 20px;border-top:1px solid var(--border);font-size:12px;color:var(--text-3)">
+          Preview shows first 10 rows. Full dataset exported on download.
+        </div>
+      </div>
+
+      <!-- Download buttons -->
+      <div class="flex gap-12">
+        <button class="btn btn--primary btn--lg" id="export-btn" onclick="downloadExport()">
+          <span class="spinner"></span>
+          <span class="btn-text">📥 Download Dataset</span>
+        </button>
+        <button class="btn btn--teal btn--lg" onclick="copyExportJSON()">
+          📋 Copy JSON to Clipboard
+        </button>
+        <button class="btn btn--outline btn--lg" onclick="printExportTable()">
+          🖨️ Print / Save as PDF
+        </button>
+      </div>
+
+      <!-- Dataset stats -->
+      <div style="margin-top:24px" class="grid-4">
+        <div class="mineral-card" style="text-align:center">
+          <div class="mineral-card__name">Total Districts</div>
+          <div id="stat-districts" class="mineral-card__val" style="color:var(--navy);font-size:28px">391</div>
+        </div>
+        <div class="mineral-card" style="text-align:center">
+          <div class="mineral-card__name">States Covered</div>
+          <div class="mineral-card__val" style="color:var(--teal);font-size:28px">30</div>
+        </div>
+        <div class="mineral-card" style="text-align:center">
+          <div class="mineral-card__name">Raw Measurements</div>
+          <div class="mineral-card__val" style="color:var(--mint);font-size:28px">232K+</div>
+        </div>
+        <div class="mineral-card" style="text-align:center">
+          <div class="mineral-card__name">Parameters</div>
+          <div class="mineral-card__val" style="color:var(--warn);font-size:28px">12</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ── TOAST CONTAINER ───────────────────────────────────────────────────── -->
+<div id="toast-container"></div>
+
+<!-- Scripts -->
+<script src="js/app.js"></script>
+<script src="js/export.js"></script>
+</body>
+</html>
